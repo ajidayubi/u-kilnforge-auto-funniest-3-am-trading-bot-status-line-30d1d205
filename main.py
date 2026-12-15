@@ -21,12 +21,20 @@ def output_path() -> Path:
     return Path(directory) / "entry.txt"
 
 
-def main() -> None:
-    line = STATUS_LINE.strip()
-    if not 1 <= len(line) <= 140:
-        raise ValueError(f"status line must be 1-140 characters, got {len(line)}")
+def checked_line(text: str) -> str:
+    """Return the trimmed line, rejecting anything outside the gate."""
+    line = text.strip()
+    if not line:
+        raise ValueError("status line must not be blank")
+    if len(line) > 140:
+        raise ValueError(f"status line must be at most 140 characters, got {len(line)}")
     if "\n" in line or "\r" in line:
         raise ValueError("status line must be a single line")
+    return line
+
+
+def main() -> None:
+    line = checked_line(STATUS_LINE)
     target = output_path()
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_text(line + "\n", encoding="utf-8")
